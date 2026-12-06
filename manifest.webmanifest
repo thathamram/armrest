@@ -1,0 +1,12 @@
+{
+  "name": "Armrest",
+  "short_name": "Armrest",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f2ef",
+  "theme_color": "#f2f2ef",
+  "icons": [
+    { "src": "icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

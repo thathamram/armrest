@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Armrest">
+<meta name="theme-color" content="#f2f2ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Armrest</title>
+<style>
+:root{--bg:#f2f2ef;--ink:#141414;--mute:#86867f;--faint:#d4d4ce;--seat:#e3e3dd;--head:#d0d0c9;--card:#fff;--red:#d6281f}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#efefe9;--mute:#80807a;--faint:#33332f;--seat:#232321;--head:#2e2e2b;--card:#1b1b19}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+main{min-height:100svh;display:flex;flex-direction:column;gap:14px;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+[hidden]{display:none!important}
+h1{font-size:30px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1}
+h1 b{color:var(--red)}
+h2{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.flt{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:14px;padding:14px}
+.rules li{margin:0 0 4px 18px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--faint);border-radius:10px;padding:10px 12px;-webkit-user-select:text;user-select:text}
+input[type=text]:focus{outline:none;border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;border:1.5px solid var(--faint);border-radius:10px;padding:9px 4px;font-size:14px;font-weight:700}
+.seg span small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.seg input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg input:checked+span small{color:var(--bg);opacity:.7}
+button{font:inherit;font-weight:700;font-size:16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;padding:12px 16px;cursor:pointer}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.3}
+button.wide{width:100%}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.badge{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.badge.ok{color:var(--ink)}
+.badge.ok i{background:#138a52}
+ol.steps li{margin:0 0 6px 20px}
+#score{list-style:none;display:flex;gap:6px;flex-wrap:wrap}
+#score li{flex:1;min-width:70px;background:var(--card);border-radius:10px;padding:8px 10px;border-bottom:4px solid transparent}
+#score li.cur{border-bottom-color:var(--c)}
+#score .n{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#score .n i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+#score .s{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#banner{background:var(--red);color:#fff;border-radius:10px;padding:10px 12px;font-size:14px}
+.boardwrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#board{width:100%;height:auto;max-height:calc(100svh - 300px);touch-action:manipulation}
+#board .seat{fill:var(--seat)}
+#board .head{fill:var(--head)}
+#board .lbl{fill:var(--mute);font-size:11px;font-weight:700;text-anchor:middle;letter-spacing:.05em}
+#board .ini{fill:#fff;font-size:20px;font-weight:800;text-anchor:middle}
+#board .guide{stroke:var(--faint);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}
+#board .arm{stroke-width:5;stroke-linecap:round;opacity:.45}
+#board .arm.fresh{opacity:1;stroke-width:6.5}
+#board .dot{fill:var(--ink)}
+#board .hull{fill:none;stroke:var(--faint);stroke-width:1.5}
+#board [data-l]{fill:transparent;cursor:pointer}
+.bar{display:flex;flex-direction:column;gap:10px}
+#status{font-size:17px;font-weight:700;min-height:23px}
+#hint{font-size:13px;color:var(--mute);margin-top:-6px}
+.bar .row button{flex:1}
+.links{display:flex;justify-content:space-between}
+.link{border:none;padding:4px 0;font-size:13px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<main id="setup">
+  <div class="top"><h1>Arm<b>rest</b></h1><span class="badge" id="offline"><i></i><span>Checking offline copy</span></span></div>
+
+  <section class="card rules">
+    <h2>How to play</h2>
+    <ul>
+      <li>Each turn, draw one armrest between two dots.</li>
+      <li>Close a seat's fourth side to claim it, then go again.</li>
+      <li>Most seats when the cabin fills wins.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>New game</h2>
+    <div class="grid2">
+      <div><label class="f" for="p1">Player 1</label><input type="text" class="pname" id="p1" maxlength="12" autocomplete="off"></div>
+      <div><label class="f" for="p2">Player 2</label><input type="text" class="pname" id="p2" maxlength="12" autocomplete="off"></div>
+      <div><label class="f" for="p3">Player 3 (optional)</label><input type="text" class="pname" id="p3" maxlength="12" autocomplete="off"></div>
+      <div><label class="f" for="p4">Player 4 (optional)</label><input type="text" class="pname" id="p4" maxlength="12" autocomplete="off"></div>
+    </div>
+    <label class="f">Cabin</label>
+    <div class="seg">
+      <label><input type="radio" name="rows" value="2"><span>Short hop<small>12 seats</small></span></label>
+      <label><input type="radio" name="rows" value="3" checked><span>Domestic<small>18 seats</small></span></label>
+      <label><input type="radio" name="rows" value="4"><span>Long haul<small>24 seats</small></span></label>
+    </div>
+    <div style="height:12px"></div>
+    <button class="primary wide" id="start">Start game</button>
+    <div style="height:8px" id="resumegap" hidden></div>
+    <button class="wide" id="resume" hidden>Back to game</button>
+  </section>
+
+  <section class="card">
+    <h2>Got a board link?</h2>
+    <label class="f" for="paste">Paste a game link</label>
+    <div class="row"><input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="open">Open</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Before takeoff</h2>
+    <ol class="steps">
+      <li>Everyone opens this page in Safari once while online, until it says "Saved for offline play".</li>
+      <li>On board: turn on Airplane Mode, then turn Wi-Fi and Bluetooth back on.</li>
+      <li>Set AirDrop to Everyone for 10 Minutes, or keep each other as contacts.</li>
+      <li>After your turn, tap Send and AirDrop the board to the next player. It opens in Safari.</li>
+    </ol>
+  </section>
+</main>
+
+<main id="game" hidden>
+  <div class="top"><h1>Arm<b>rest</b></h1><span class="flt" id="flt"></span></div>
+  <ol id="score"></ol>
+  <div id="banner" hidden></div>
+  <div class="boardwrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="bar">
+    <p id="status"></p>
+    <p id="hint"></p>
+    <div class="row"><button id="undo">Undo</button><button id="send" class="primary">Send</button></div>
+    <div class="links"><button class="link" id="newgame">New game</button><button class="link" id="copy">Copy link</button></div>
+  </div>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const ALPH = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
+const COLORS = ['#d6281f', '#2350d8', '#138a52', '#7a3cc8'];
+const LETTERS = 'ABCDEF';
+const COLS = 3, SW = 56, SH = 66, AISLE = 34, PAD = 18, TOP = 30;
+const $ = s => document.querySelector(s);
+
+let G = null;     // {id, rows, names[], moves[]}
+let base = 0;     // moves that arrived with the link; undo stops here
+let S = null;     // last replay
+
+// ---- board geometry: two blocks of 3 seats (ABC | DEF) with an aisle ----
+const geoCache = {};
+function geo(R) {
+  if (geoCache[R]) return geoCache[R];
+  const H = (R + 1) * COLS, V = R * (COLS + 1), L = H + V;
+  const boxes = [], adj = Array.from({ length: 2 * L }, () => []);
+  for (let b = 0; b < 2; b++) for (let r = 0; r < R; r++) for (let c = 0; c < COLS; c++) {
+    const sides = [b*L + r*COLS + c, b*L + (r+1)*COLS + c, b*L + H + r*(COLS+1) + c, b*L + H + r*(COLS+1) + c + 1];
+    const k = boxes.length;
+    boxes.push({ b, r, c, sides });
+    sides.forEach(s => adj[s].push(k));
+  }
+  return (geoCache[R] = { R, H, V, L, total: 2 * L, boxes, adj });
+}
+const blockX = b => PAD + b * (COLS * SW + AISLE);
+function lineXY(g, i) {
+  const b = Math.floor(i / g.L), j = i % g.L, x0 = blockX(b);
+  if (j < g.H) { const r = Math.floor(j / COLS), c = j % COLS; return [x0 + c*SW, TOP + r*SH, x0 + (c+1)*SW, TOP + r*SH, true]; }
+  const k = j - g.H, r = Math.floor(k / (COLS + 1)), c = k % (COLS + 1);
+  return [x0 + c*SW, TOP + r*SH, x0 + c*SW, TOP + (r+1)*SH, false];
+}
+const seatName = bx => (bx.r + 1) + LETTERS[bx.b * COLS + bx.c];
+
+// ---- rules: replay the move list from scratch ----
+function replay() {
+  const g = geo(G.rows), n = G.names.length;
+  const by = new Array(g.total).fill(-1), at = new Array(g.total).fill(-1), owner = new Array(g.boxes.length).fill(-1);
+  let p = 0, turnStart = 0, prevStart = 0, last = null;
+  G.moves.forEach((m, i) => {
+    by[m] = p; at[m] = i;
+    const got = [];
+    for (const k of g.adj[m]) if (g.boxes[k].sides.every(s => by[s] >= 0)) { owner[k] = p; got.push(k); }
+    last = { p, got };
+    if (!got.length) { p = (p + 1) % n; prevStart = turnStart; turnStart = i + 1; }
+  });
+  const scores = G.names.map((_, q) => owner.filter(o => o === q).length);
+  return { g, by, at, owner, p, scores, last, fresh: prevStart, done: G.moves.length === g.total };
+}
+
+// ---- link format: #1/<id>/<rows>/<names, comma separated>/<moves, one char each> ----
+const enc = () => ['1', G.id, G.rows, G.names.map(encodeURIComponent).join(','), G.moves.map(m => ALPH[m]).join('')].join('/');
+function dec(h) {
+  try {
+    h = String(h || '').replace(/^[^#]*#/, '').trim();
+    const [v, id, rows, names = '', moves = ''] = h.split('/');
+    if (v !== '1' || !id) return null;
+    const R = +rows;
+    if (!(R >= 2 && R <= 4)) return null;
+    const ns = names.split(',').map(decodeURIComponent).filter(Boolean);
+    if (ns.length < 2 || ns.length > 4) return null;
+    const g = geo(R), ms = [...moves].map(ch => ALPH.indexOf(ch));
+    if (ms.some(m => m < 0 || m >= g.total) || new Set(ms).size !== ms.length) return null;
+    return { id, rows: R, names: ns, moves: ms };
+  } catch (e) { return null; }
+}
+const linkFor = () => location.href.split('#')[0] + '#' + enc();
+
+// ---- drawing ----
+function render() {
+  S = replay();
+  const s = S, g = s.g;
+  const W = PAD * 2 + COLS * SW * 2 + AISLE, H = TOP + g.R * SH + PAD;
+  let o = `<rect class="hull" x="4" y="4" width="${W - 8}" height="${H - 8}" rx="26"/>`;
+  for (let b = 0; b < 2; b++) for (let c = 0; c < COLS; c++)
+    o += `<text class="lbl" x="${blockX(b) + c*SW + SW/2}" y="${TOP - 11}">${LETTERS[b*COLS + c]}</text>`;
+  for (let r = 0; r < g.R; r++)
+    o += `<text class="lbl" x="${PAD + COLS*SW + AISLE/2}" y="${TOP + r*SH + SH/2 + 4}">${r + 1}</text>`;
+  g.boxes.forEach((bx, k) => {
+    const x = blockX(bx.b) + bx.c * SW, y = TOP + bx.r * SH, own = s.owner[k];
+    if (own < 0) {
+      o += `<rect class="seat" x="${x+9}" y="${y+9}" width="${SW-18}" height="${SH-18}" rx="8"/>`;
+      o += `<rect class="head" x="${x+15}" y="${y+13}" width="${SW-30}" height="7" rx="3.5"/>`;
+    } else {
+      o += `<rect x="${x+7}" y="${y+7}" width="${SW-14}" height="${SH-14}" rx="9" fill="${COLORS[own]}"/>`;
+      o += `<text class="ini" x="${x + SW/2}" y="${y + SH/2 + 7}">${esc(G.names[own][0].toUpperCase())}</text>`;
+    }
+  });
+  for (let i = 0; i < g.total; i++) {
+    const [x1, y1, x2, y2] = lineXY(g, i);
+    if (s.by[i] < 0) o += `<line class="guide" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    else o += `<line class="arm${s.at[i] >= s.fresh ? ' fresh' : ''}" stroke="${COLORS[s.by[i]]}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  for (let b = 0; b < 2; b++) for (let r = 0; r <= g.R; r++) for (let c = 0; c <= COLS; c++)
+    o += `<circle class="dot" cx="${blockX(b) + c*SW}" cy="${TOP + r*SH}" r="3.6"/>`;
+  if (!s.done) for (let i = 0; i < g.total; i++) {
+    if (s.by[i] >= 0) continue;
+    const [x1, y1, x2, y2, hz] = lineXY(g, i);
+    o += hz ? `<rect data-l="${i}" x="${x1+7}" y="${y1-16}" width="${SW-14}" height="32"/>`
+            : `<rect data-l="${i}" x="${x1-16}" y="${y1+7}" width="32" height="${SH-14}"/>`;
+  }
+  const svg = $('#board');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = o;
+
+  $('#flt').textContent = `Flight ${G.id.toUpperCase()} · ${g.boxes.length} seats`;
+  $('#score').innerHTML = G.names.map((nm, q) =>
+    `<li style="--c:${COLORS[q]}" class="${!s.done && q === s.p ? 'cur' : ''}"><div class="n"><i></i>${esc(nm)}</div><div class="s">${s.scores[q]}</div></li>`).join('');
+
+  const local = G.moves.length - base, name = G.names[s.p];
+  const send = $('#send');
+  let status, hint = '', sendLabel = 'Share board', primary = false;
+  if (s.done) {
+    const top = Math.max(...s.scores), winners = G.names.filter((_, q) => s.scores[q] === top);
+    status = winners.length > 1 ? `Tie: ${winners.join(' and ')}, ${top} seats each.` : `${winners[0]} wins with ${top} seats.`;
+    hint = 'Cabin full.';
+    sendLabel = 'Send final board'; primary = local > 0;
+  } else if (local > 0 && s.last && s.last.got.length) {
+    status = `${G.names[s.last.p]} took ${s.last.got.map(k => seatName(g.boxes[k])).join(' and ')}. Go again.`;
+  } else if (local > 0) {
+    status = `Turn done. Send it to ${name}.`;
+    hint = `Or hand ${name} this phone.`;
+    sendLabel = `Send to ${name}`; primary = true;
+  } else if (G.moves.length === 0) {
+    status = `${name} goes first.`;
+    hint = 'Tap the space between two dots to draw an armrest.';
+  } else {
+    status = `${name}'s turn.`;
+    hint = 'Bold lines are the last turn.';
+  }
+  $('#status').textContent = status;
+  $('#hint').textContent = hint;
+  send.textContent = sendLabel;
+  send.className = primary ? 'primary' : '';
+  $('#undo').disabled = local <= 0;
+}
+const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+// ---- state changes ----
+function save() {
+  // Browsers cap URL rewrites (Safari: 100 per 30 s). The board lives in G, so a skipped rewrite is harmless.
+  try { history.replaceState(null, '', '#' + enc()); } catch (e) {}
+  try { localStorage.setItem('armrest:last', enc()); } catch (e) {}
+}
+function move(m) {
+  if (!S || S.done || S.by[m] >= 0) return;
+  G.moves.push(m); save(); render();
+}
+function undo() {
+  if (G.moves.length <= base) return;
+  G.moves.pop(); save(); render();
+}
+function seenKey() { return 'armrest:seen:' + G.id; }
+function load(fromLink, h) {
+  const d = dec(h === undefined ? location.hash : h);
+  if (!d) { showSetup(); return; }
+  G = d; base = G.moves.length;
+  let prev = 0;
+  try { prev = +localStorage.getItem(seenKey()) || 0; } catch (e) {}
+  const banner = $('#banner');
+  if (fromLink && G.moves.length < prev) {
+    banner.textContent = `Older link: this board is at move ${G.moves.length}, and you've already seen move ${prev}.`;
+    banner.hidden = false;
+  } else banner.hidden = true;
+  try { localStorage.setItem(seenKey(), Math.max(prev, G.moves.length)); localStorage.setItem('armrest:last', enc()); } catch (e) {}
+  showGame(); render();
+}
+async function share() {
+  const url = linkFor();
+  try { localStorage.setItem(seenKey(), G.moves.length); } catch (e) {}
+  if (navigator.share) {
+    try { await navigator.share({ url }); } catch (e) {}
+    return;
+  }
+  copy();
+}
+async function copy() {
+  const url = linkFor();
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); }
+  catch (e) { window.prompt('Copy this link', url); }
+}
+function rid() {
+  const a = new Uint8Array(4); crypto.getRandomValues(a);
+  return [...a].map(x => ALPH[x % 36]).join('');
+}
+function start() {
+  const names = [...document.querySelectorAll('.pname')].map(i => i.value.trim().slice(0, 12)).filter(Boolean);
+  if (names.length < 2) { toast('Add at least two players'); return; }
+  try { localStorage.setItem('armrest:names', JSON.stringify(names)); } catch (e) {}
+  G = { id: rid(), rows: +document.querySelector('input[name=rows]:checked').value, names, moves: [] };
+  base = 0; $('#banner').hidden = true;
+  save(); showGame(); render();
+}
+
+// ---- screens ----
+function showGame() { $('#setup').hidden = true; $('#game').hidden = false; window.scrollTo(0, 0); }
+function showSetup() {
+  $('#game').hidden = true; $('#setup').hidden = false;
+  let names = [];
+  try { names = JSON.parse(localStorage.getItem('armrest:names') || '[]'); } catch (e) {}
+  if (G) names = G.names;
+  document.querySelectorAll('.pname').forEach((el, i) => { if (!el.value) el.value = names[i] || ''; });
+  let last = null;
+  try { last = localStorage.getItem('armrest:last'); } catch (e) {}
+  const canResume = !!(G || (last && dec(last)));
+  $('#resume').hidden = $('#resumegap').hidden = !canResume;
+}
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+
+// ---- wiring ----
+$('#board').addEventListener('click', e => { const t = e.target.closest('[data-l]'); if (t) move(+t.dataset.l); });
+$('#undo').onclick = undo;
+$('#send').onclick = share;
+$('#copy').onclick = copy;
+$('#start').onclick = start;
+$('#newgame').onclick = showSetup;
+$('#resume').onclick = () => {
+  if (G) { showGame(); render(); return; }
+  const last = localStorage.getItem('armrest:last');
+  if (last) { history.replaceState(null, '', '#' + last); load(false); }
+};
+$('#open').onclick = () => {
+  const v = $('#paste').value, d = dec(v);
+  if (!d) { toast("That link isn't a game board"); return; }
+  history.replaceState(null, '', '#' + v.replace(/^[^#]*#/, '').trim());
+  $('#paste').value = '';
+  load(true);
+};
+window.addEventListener('hashchange', () => load(true));
+
+// ---- offline copy ----
+function badge(text, ok) { const b = $('#offline'); b.querySelector('span').textContent = text; b.classList.toggle('ok', !!ok); }
+async function checkOffline() {
+  for (let i = 0; i < 30; i++) {
+    if (await caches.match('index.html')) { badge('Saved for offline play', true); return; }
+    await new Promise(r => setTimeout(r, 500));
+  }
+  badge('Not saved yet. Reload while online.');
+}
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  badge('Saving for offline play');
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(checkOffline)
+    .catch(() => badge('Offline copy failed. Reload while online.'));
+} else badge('Offline copy needs Safari or Chrome');
+
+window.__armrest = { get G() { return G; }, replay, enc, dec, move, undo, geo, open: h => load(true, h) };
+load(false);
+})();
+</script>
+</body>
+</html>
